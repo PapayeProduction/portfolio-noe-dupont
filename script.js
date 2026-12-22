@@ -707,7 +707,7 @@ function endScrub() {
   el.addEventListener("pointercancel", endScrub);
 });
 
-// ---- Draggable Clips (Réorganiser les plans !) ----
+// ---- Draggable Clips (Mouse/trackpad only so mobile touch scrolls natively!) ----
 nleCanvas.addEventListener("pointerdown", (e) => {
   const clipEl = e.target.closest("[data-tl-id]");
   if (!clipEl) return;
@@ -717,6 +717,10 @@ nleCanvas.addEventListener("pointerdown", (e) => {
   stopAutoPlay();
   selectProject(project.id, false);
 
+  if (e.pointerType !== "mouse") {
+    return;
+  }
+
   dragState = {
     clipEl,
     project,
@@ -725,6 +729,15 @@ nleCanvas.addEventListener("pointerdown", (e) => {
     moved: false,
   };
   try { clipEl.setPointerCapture(e.pointerId); } catch {}
+});
+
+nleCanvas.addEventListener("click", (e) => {
+  const clipEl = e.target.closest("[data-tl-id]");
+  if (!clipEl || dragState) return;
+  const project = PROJECTS.find((p) => p.id === clipEl.dataset.tlId);
+  if (project) {
+    setPlayheadPct(project.startPct + project.widthPct * 0.2, false);
+  }
 });
 
 nleCanvas.addEventListener("pointermove", (e) => {
