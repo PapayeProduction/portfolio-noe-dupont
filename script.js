@@ -936,41 +936,6 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.setAttribute("aria-selected", "true");
     renderProjects(btn.dataset.filter);
   });
-  renderMobileSequence();
-}
-
-function renderMobileSequence() {
-  if (!mobileSeqTrack) return;
-  const ordered = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year));
-  mobileSeqTrack.innerHTML = ordered
-    .map(
-      (p) => `
-      <button
-        type="button"
-        class="mobile-seq-card ${p.id === activeProjectId ? "active" : ""}"
-        data-mobile-id="${p.id}"
-      >
-        <img src="${p.image}" alt="${p.title}" loading="lazy" />
-        <div class="mobile-seq-info">
-          <div class="mobile-seq-meta">
-            <span>${p.trackLabel} · ${p.categoryLabel}</span>
-            <span>${p.year}</span>
-          </div>
-          <strong>${p.title}</strong>
-        </div>
-      </button>
-    `
-    )
-    .join("");
-}
-
-if (mobileSeqTrack) {
-  mobileSeqTrack.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-mobile-id]");
-    if (!card) return;
-    stopAutoPlay();
-    selectProject(card.dataset.mobileId, true);
-  });
 });
 
 // ==========================================================================
@@ -1059,41 +1024,6 @@ document.querySelectorAll(".copy-btn").forEach((btn) => {
     } catch {
       showToast(val);
     }
-  });
-  renderMobileSequence();
-}
-
-function renderMobileSequence() {
-  if (!mobileSeqTrack) return;
-  const ordered = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year));
-  mobileSeqTrack.innerHTML = ordered
-    .map(
-      (p) => `
-      <button
-        type="button"
-        class="mobile-seq-card ${p.id === activeProjectId ? "active" : ""}"
-        data-mobile-id="${p.id}"
-      >
-        <img src="${p.image}" alt="${p.title}" loading="lazy" />
-        <div class="mobile-seq-info">
-          <div class="mobile-seq-meta">
-            <span>${p.trackLabel} · ${p.categoryLabel}</span>
-            <span>${p.year}</span>
-          </div>
-          <strong>${p.title}</strong>
-        </div>
-      </button>
-    `
-    )
-    .join("");
-}
-
-if (mobileSeqTrack) {
-  mobileSeqTrack.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-mobile-id]");
-    if (!card) return;
-    stopAutoPlay();
-    selectProject(card.dataset.mobileId, true);
   });
 });
 
