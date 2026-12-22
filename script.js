@@ -814,6 +814,31 @@ resetTimelineBtn.addEventListener("click", () => {
   showToast("Timeline réinitialisée");
 });
 
+// Red window dot -> Classic DaVinci Resolve MEDIA OFFLINE screen
+const closeResolveBtn = document.getElementById("closeResolveBtn");
+const relinkTimelineBtn = document.getElementById("relinkTimelineBtn");
+const mediaOfflineScreen = document.getElementById("mediaOfflineScreen");
+const resolveWorkspace = document.getElementById("resolveWorkspace");
+const timelineSubbar = document.getElementById("timelineSubbar");
+const nleScroll = document.getElementById("nleScroll");
+
+function setTimelineOffline(isOffline) {
+  if (isOffline) {
+    stopAutoPlay();
+    stopInlineVideo();
+  }
+  mediaOfflineScreen.hidden = !isOffline;
+  resolveWorkspace.hidden = isOffline;
+  timelineSubbar.hidden = isOffline;
+  nleScroll.hidden = isOffline;
+  if (!isOffline) {
+    setPlayheadPct(currentPct, true);
+  }
+}
+
+closeResolveBtn.addEventListener("click", () => setTimelineOffline(true));
+relinkTimelineBtn.addEventListener("click", () => setTimelineOffline(false));
+
 // Viewer & Inspector buttons
 viewerPlayOverlay.addEventListener("click", () => {
   const p = PROJECTS.find((item) => item.id === activeProjectId);

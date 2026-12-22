@@ -17,9 +17,6 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient-glow glow-violet" aria-hidden="true"></div>
-  <div class="ambient-glow glow-rose" aria-hidden="true"></div>
-
   <!-- Studio Header -->
   <header class="studio-header" id="top">
     <div class="container nav">
@@ -145,10 +142,16 @@
       <div class="resolve-app" role="region" aria-label="Visualiseur et timeline façon DaVinci Resolve">
         <!-- Resolve Top Menu Strip -->
         <div class="resolve-topbar">
-          <div class="resolve-window-dots" aria-hidden="true">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
+          <div class="resolve-window-dots">
+            <button
+              type="button"
+              class="dot red dot-btn"
+              id="closeResolveBtn"
+              aria-label="Fermer la timeline (Media Offline)"
+              title="Fermer la timeline"
+            ></button>
+            <span class="dot yellow" aria-hidden="true"></span>
+            <span class="dot green" aria-hidden="true"></span>
           </div>
           <div class="resolve-project-name">
             <span class="resolve-badge">EDIT</span>
@@ -175,8 +178,20 @@
           </div>
         </div>
 
+        <!-- Classic DaVinci Resolve MEDIA OFFLINE overlay (shown when red dot is clicked) -->
+        <div class="media-offline-screen" id="mediaOfflineScreen" hidden role="status" aria-live="polite">
+          <div class="media-offline-box">
+            <span class="offline-meta">NOE_DUPONT_SHOWREEL.drp · 24.000 FPS</span>
+            <strong class="offline-title">MEDIA OFFLINE</strong>
+            <p class="offline-sub">Le flux de la timeline a été fermé.</p>
+            <button type="button" class="offline-relink-btn" id="relinkTimelineBtn">
+              ↺ Relier le média
+            </button>
+          </div>
+        </div>
+
         <!-- Viewer + Inspector Row (DaVinci Edit Page Layout) -->
-        <div class="resolve-workspace">
+        <div class="resolve-workspace" id="resolveWorkspace">
           <!-- Left: Timeline Viewer -->
           <div class="viewer-pane">
             <div class="viewer-header">
@@ -343,7 +358,7 @@
         </div>
 
         <!-- Timeline Help Strip -->
-        <div class="timeline-subbar">
+        <div class="timeline-subbar" id="timelineSubbar">
           <span class="subbar-mode">
             <span class="mode-pill">MODE MONTAGE</span>
             Glisse n'importe quel plan à gauche / droite pour réorganiser la séquence
@@ -352,7 +367,7 @@
         </div>
 
         <!-- Timeline Tracks -->
-        <div class="nle-scroll">
+        <div class="nle-scroll" id="nleScroll">
           <div class="nle-canvas" id="nleCanvas">
             <!-- Ruler -->
             <div class="nle-ruler-row">
