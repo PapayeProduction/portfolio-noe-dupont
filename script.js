@@ -434,12 +434,12 @@ let audioAnimTimer = null;
 
 function bumpVu(active = true) {
   if (!active) {
-    vuLeft.style.width = "10%";
-    vuRight.style.width = "8%";
+    vuLeft.style.width = "8%";
+    vuRight.style.width = "6%";
     return;
   }
-  vuLeft.style.width = `${30 + Math.floor(Math.random() * 64)}%`;
-  vuRight.style.width = `${28 + Math.floor(Math.random() * 66)}%`;
+  vuLeft.style.width = `${22 + Math.floor(Math.random() * 44)}%`;
+  vuRight.style.width = `${20 + Math.floor(Math.random() * 46)}%`;
 }
 
 function startAudioVisual() {
@@ -449,11 +449,11 @@ function startAudioVisual() {
   audioAnimTimer = setInterval(() => {
     bumpVu(true);
     bars.forEach((bar, i) => {
-      const base = waveHeights[i] || 40;
-      const factor = 0.45 + Math.random() * 0.95;
-      bar.style.height = `${Math.max(12, Math.min(96, Math.round(base * factor)))}%`;
+      const base = waveHeights[i] || 32;
+      const factor = 0.72 + Math.random() * 0.42;
+      bar.style.height = `${Math.max(10, Math.min(72, Math.round(base * factor)))}%`;
     });
-  }, 150);
+  }, 280);
 }
 
 function stopAudioVisual() {
@@ -560,6 +560,8 @@ function stopInlineVideo() {
   viewerIframe.src = "";
   viewerIframeWrap.hidden = true;
   viewerPlayOverlay.hidden = false;
+  tlPlayIcon.innerHTML = '<path d="M8 5.5v13l11-6.5-11-6.5z"/>';
+  tlPlayBtn.setAttribute("aria-label", "Lire la vidéo");
   if (!autoTimer) stopAudioVisual();
 }
 
@@ -572,6 +574,8 @@ function playInlineVideo(project) {
   viewerIframe.src = `https://www.youtube-nocookie.com/embed/${project.youtubeId}?autoplay=1&rel=0`;
   viewerIframeWrap.hidden = false;
   viewerPlayOverlay.hidden = true;
+  tlPlayIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+  tlPlayBtn.setAttribute("aria-label", "Arrêter la vidéo");
   startAudioVisual();
 }
 
@@ -821,19 +825,12 @@ function stopAutoPlay() {
 }
 
 tlPlayBtn.addEventListener("click", () => {
-  if (autoTimer) {
-    stopAutoPlay();
+  if (!viewerIframeWrap.hidden) {
+    stopInlineVideo();
     return;
   }
-  stopInlineVideo();
-  tlPlayIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-  startAudioVisual();
-  autoTimer = setInterval(() => {
-    const ordered = getOrderedProjects();
-    const idx = ordered.findIndex((p) => p.id === activeProjectId);
-    const next = ordered[(idx + 1) % ordered.length];
-    selectProject(next.id, true);
-  }, 2600);
+  const project = PROJECTS.find((p) => p.id === activeProjectId);
+  if (project) playInlineVideo(project);
 });
 
 tlPrevBtn.addEventListener("click", () => {

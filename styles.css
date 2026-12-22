@@ -1105,14 +1105,14 @@ button {
 .wave-bar {
   flex: 1;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.82), rgba(16, 185, 129, 0.25));
-  min-height: 4px;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.42), rgba(16, 185, 129, 0.14));
+  min-height: 3px;
   transform-origin: center;
-  transition: transform 0.16s ease, background 0.2s ease;
+  transition: height 0.28s ease, background 0.3s ease;
 }
 
 .audio-lane.playing .wave-bar {
-  background: linear-gradient(180deg, rgba(52, 211, 153, 0.95), rgba(16, 185, 129, 0.35));
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.62), rgba(16, 185, 129, 0.18));
 }
 
 /* Custom thin scrollbar for desktop timeline */
