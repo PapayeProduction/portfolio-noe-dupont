@@ -426,18 +426,46 @@ const inspPlayLabel = document.getElementById("inspPlayLabel");
 const inspFullscreenBtn = document.getElementById("inspFullscreenBtn");
 const inspExtLink = document.getElementById("inspExtLink");
 
-// VU Meter
+// VU Meter + Live Waveform Animation
 const vuLeft = document.getElementById("vuLeft");
 const vuRight = document.getElementById("vuRight");
+const mobileSeqTrack = document.getElementById("mobileSeqTrack");
+let audioAnimTimer = null;
 
 function bumpVu(active = true) {
   if (!active) {
-    vuLeft.style.width = "16%";
-    vuRight.style.width = "14%";
+    vuLeft.style.width = "10%";
+    vuRight.style.width = "8%";
     return;
   }
-  vuLeft.style.width = `${35 + Math.floor(Math.random() * 58)}%`;
-  vuRight.style.width = `${32 + Math.floor(Math.random() * 60)}%`;
+  vuLeft.style.width = `${30 + Math.floor(Math.random() * 64)}%`;
+  vuRight.style.width = `${28 + Math.floor(Math.random() * 66)}%`;
+}
+
+function startAudioVisual() {
+  trackAudio.classList.add("playing");
+  if (audioAnimTimer) return;
+  const bars = trackAudio.querySelectorAll(".wave-bar");
+  audioAnimTimer = setInterval(() => {
+    bumpVu(true);
+    bars.forEach((bar, i) => {
+      const base = waveHeights[i] || 40;
+      const factor = 0.45 + Math.random() * 0.95;
+      bar.style.height = `${Math.max(12, Math.min(96, Math.round(base * factor)))}%`;
+    });
+  }, 150);
+}
+
+function stopAudioVisual() {
+  if (audioAnimTimer) {
+    clearInterval(audioAnimTimer);
+    audioAnimTimer = null;
+  }
+  trackAudio.classList.remove("playing");
+  bumpVu(false);
+  trackAudio.querySelectorAll(".wave-bar").forEach((bar, i) => {
+    bar.style.height = `${waveHeights[i] || 40}%`;
+  });
 }
 
 // Waveform bars
@@ -491,12 +519,48 @@ function renderAllTracks() {
       )
       .join("");
   });
+  renderMobileSequence();
+}
+
+function renderMobileSequence() {
+  if (!mobileSeqTrack) return;
+  const ordered = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year));
+  mobileSeqTrack.innerHTML = ordered
+    .map(
+      (p) => `
+      <button
+        type="button"
+        class="mobile-seq-card ${p.id === activeProjectId ? "active" : ""}"
+        data-mobile-id="${p.id}"
+      >
+        <img src="${p.image}" alt="${p.title}" loading="lazy" />
+        <div class="mobile-seq-info">
+          <div class="mobile-seq-meta">
+            <span>${p.trackLabel} · ${p.categoryLabel}</span>
+            <span>${p.year}</span>
+          </div>
+          <strong>${p.title}</strong>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+if (mobileSeqTrack) {
+  mobileSeqTrack.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-mobile-id]");
+    if (!card) return;
+    stopAutoPlay();
+    selectProject(card.dataset.mobileId, true);
+  });
 }
 
 function stopInlineVideo() {
   viewerIframe.src = "";
   viewerIframeWrap.hidden = true;
   viewerPlayOverlay.hidden = false;
+  if (!autoTimer) stopAudioVisual();
 }
 
 function playInlineVideo(project) {
@@ -508,7 +572,7 @@ function playInlineVideo(project) {
   viewerIframe.src = `https://www.youtube-nocookie.com/embed/${project.youtubeId}?autoplay=1&rel=0`;
   viewerIframeWrap.hidden = false;
   viewerPlayOverlay.hidden = true;
-  bumpVu(true);
+  startAudioVisual();
 }
 
 function setPlayheadPct(pct, instant = false) {
@@ -532,6 +596,15 @@ function updateInspectorAndViewer(project, keepVideo = false) {
 
   document.querySelectorAll(".clip-block").forEach((el) => {
     el.classList.toggle("active", el.dataset.tlId === project.id);
+  });
+
+  document.querySelectorAll(".mobile-seq-card").forEach((el) => {
+    const active = el.dataset.mobileId === project.id;
+    el.classList.toggle("active", active);
+    if (active && mobileSeqTrack && mobileSeqTrack.offsetParent !== null) {
+      const targetLeft = el.offsetLeft - (mobileSeqTrack.clientWidth - el.clientWidth) / 2;
+      mobileSeqTrack.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    }
   });
 
   viewerImg.src = project.image;
@@ -743,7 +816,7 @@ function stopAutoPlay() {
     clearInterval(autoTimer);
     autoTimer = null;
     tlPlayIcon.innerHTML = '<path d="M8 5.5v13l11-6.5-11-6.5z"/>';
-    bumpVu(false);
+    if (viewerIframeWrap.hidden) stopAudioVisual();
   }
 }
 
@@ -754,13 +827,12 @@ tlPlayBtn.addEventListener("click", () => {
   }
   stopInlineVideo();
   tlPlayIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-  bumpVu(true);
+  startAudioVisual();
   autoTimer = setInterval(() => {
     const ordered = getOrderedProjects();
     const idx = ordered.findIndex((p) => p.id === activeProjectId);
     const next = ordered[(idx + 1) % ordered.length];
     selectProject(next.id, true);
-    bumpVu(true);
   }, 2600);
 });
 
@@ -864,6 +936,41 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.setAttribute("aria-selected", "true");
     renderProjects(btn.dataset.filter);
   });
+  renderMobileSequence();
+}
+
+function renderMobileSequence() {
+  if (!mobileSeqTrack) return;
+  const ordered = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year));
+  mobileSeqTrack.innerHTML = ordered
+    .map(
+      (p) => `
+      <button
+        type="button"
+        class="mobile-seq-card ${p.id === activeProjectId ? "active" : ""}"
+        data-mobile-id="${p.id}"
+      >
+        <img src="${p.image}" alt="${p.title}" loading="lazy" />
+        <div class="mobile-seq-info">
+          <div class="mobile-seq-meta">
+            <span>${p.trackLabel} · ${p.categoryLabel}</span>
+            <span>${p.year}</span>
+          </div>
+          <strong>${p.title}</strong>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+if (mobileSeqTrack) {
+  mobileSeqTrack.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-mobile-id]");
+    if (!card) return;
+    stopAutoPlay();
+    selectProject(card.dataset.mobileId, true);
+  });
 });
 
 // ==========================================================================
@@ -952,6 +1059,41 @@ document.querySelectorAll(".copy-btn").forEach((btn) => {
     } catch {
       showToast(val);
     }
+  });
+  renderMobileSequence();
+}
+
+function renderMobileSequence() {
+  if (!mobileSeqTrack) return;
+  const ordered = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year));
+  mobileSeqTrack.innerHTML = ordered
+    .map(
+      (p) => `
+      <button
+        type="button"
+        class="mobile-seq-card ${p.id === activeProjectId ? "active" : ""}"
+        data-mobile-id="${p.id}"
+      >
+        <img src="${p.image}" alt="${p.title}" loading="lazy" />
+        <div class="mobile-seq-info">
+          <div class="mobile-seq-meta">
+            <span>${p.trackLabel} · ${p.categoryLabel}</span>
+            <span>${p.year}</span>
+          </div>
+          <strong>${p.title}</strong>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+if (mobileSeqTrack) {
+  mobileSeqTrack.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-mobile-id]");
+    if (!card) return;
+    stopAutoPlay();
+    selectProject(card.dataset.mobileId, true);
   });
 });
 
