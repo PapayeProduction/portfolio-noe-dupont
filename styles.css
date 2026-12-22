@@ -58,6 +58,10 @@ img {
   max-width: 100%;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -1653,15 +1657,64 @@ button {
 
 @media (max-width: 768px) {
   .live-tc, .viewer-header-right, .resolve-top-actions { display: none; }
-  .timeline-subbar, .nle-scroll { display: none; }
-  .mobile-sequence { display: block; }
+  .subbar-hint { display: none; }
 
   .viewer-canvas {
     max-height: none;
   }
 
   .vu-meter {
-    width: 110px;
+    width: 96px;
+  }
+
+  /* Compact, real multi-track mini-timeline on mobile */
+  .nle-canvas {
+    min-width: 960px;
+  }
+
+  .nle-ruler-row,
+  .track-row {
+    grid-template-columns: 48px 1fr;
+  }
+
+  .track-header {
+    justify-content: center;
+    padding: 6px 4px;
+  }
+
+  .track-name {
+    display: none;
+  }
+
+  .track-header-empty {
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+  }
+
+  .track-lane {
+    height: 44px;
+  }
+
+  .clip-block {
+    top: 4px;
+    bottom: 4px;
+    padding: 0 8px 0 38px;
+  }
+
+  .clip-thumb-mini {
+    width: 32px;
+  }
+
+  .clip-block strong {
+    font-size: 0.68rem;
+  }
+
+  .clip-block span {
+    font-size: 0.56rem;
+  }
+
+  .audio-lane {
+    height: 30px;
   }
 
   .insp-grid {

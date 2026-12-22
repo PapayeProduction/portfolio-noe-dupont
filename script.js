@@ -483,8 +483,13 @@ let autoTimer = null;
 let isScrubbing = false;
 let dragState = null;
 
+function getTrackHeaderWidth() {
+  const header = nleCanvas.querySelector(".track-header");
+  return header ? header.getBoundingClientRect().width : TRACK_HEADER_WIDTH;
+}
+
 function getLaneWidth() {
-  return Math.max(1, nleCanvas.clientWidth - TRACK_HEADER_WIDTH);
+  return Math.max(1, nleCanvas.clientWidth - getTrackHeaderWidth());
 }
 
 function getOrderedProjects() {
@@ -581,7 +586,7 @@ function playInlineVideo(project) {
 
 function setPlayheadPct(pct, instant = false) {
   currentPct = Math.min(100, Math.max(0, pct));
-  const leftPx = TRACK_HEADER_WIDTH + (getLaneWidth() * currentPct) / 100;
+  const leftPx = getTrackHeaderWidth() + (getLaneWidth() * currentPct) / 100;
   playhead.classList.toggle("scrubbing", instant);
   playhead.style.left = `${leftPx}px`;
 
@@ -665,7 +670,7 @@ function findProjectAtPct(pct) {
 // ---- Playhead Scrubbing ----
 function scrubFromClientX(clientX) {
   const rect = nleCanvas.getBoundingClientRect();
-  const xInLane = clientX - rect.left - TRACK_HEADER_WIDTH;
+  const xInLane = clientX - rect.left - getTrackHeaderWidth();
   const pct = (xInLane / getLaneWidth()) * 100;
   setPlayheadPct(pct, true);
   bumpVu(true);
